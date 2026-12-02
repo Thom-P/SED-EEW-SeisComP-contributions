@@ -16,6 +16,8 @@
 
 #include <cmath>
 #include <iostream>
+#include <fstream>
+#include <cstring>
 #include <seiscomp/math/math.h>
 #include <seiscomp/math/geo.h>
 
@@ -23,12 +25,14 @@
 
 VsEquations::VsEquations() {
 	norm = 1.0;
+	// Initialize working copy with default values
+	memcpy(attenuation, defaultAttenuation, sizeof(attenuation));
 }
 
 VsEquations::~VsEquations() {
 }
 
-const float VsEquations::attenuation[2][6][2][7] =
+const float VsEquations::defaultAttenuation[2][6][2][7] =
 //   a       b       c1     c2     d     e       sigma
 {{{{ 0.72, -3.3e-3 , 1.6 , 1.05, -1.2 , -1.06   , 0.31 }, //P,HA,rock
    { 0.74, -2.5e-3 , 2.41, 0.95, -1.26, -1.05   , 0.29 }}, //P,HA,soil
@@ -54,6 +58,109 @@ const float VsEquations::attenuation[2][6][2][7] =
    { 0.88, -5.41e-4, 1.53, 1.04, -1.48, -2.54   , 0.27 }}, //S,ZV,soil
   {{ 1.04, -1.12e-5, 1.38, 1.18, -1.37, -4.74   , 0.25 }, //S,ZD,rock
    { 1.03, -4.92e-6, 1.55, 1.08, -1.36, -4.57   , 0.28 }}}}; //S,ZD,soil
+
+bool VsEquations::loadCoefficients(const std::string& filename) {
+	if (filename.empty()) {
+		return false;
+	}
+	
+	return loadFromJSON(filename);
+}
+
+bool VsEquations::loadFromJSON(const std::string& filename) {
+	std::ifstream file(filename);
+	if (!file.is_open()) {
+		std::cerr << "Failed to open coefficient file: " << filename << std::endl;
+		return false;
+	}
+	
+	try {
+		std::string line;
+		std::string fileContent;
+		while (std::getline(file, line)) {
+			fileContent += line + "\n";
+		}
+		file.close();
+		
+		// Map wave class names to indices
+		std::string waveClasses[] = {"ha", "hv", "hd", "za", "zv", "zd"};
+		std::string waveTypes[] = {"pwave", "swave"};
+		std::string soilTypes[] = {"rock", "soil"};
+		
+		// Temporary array for validation before writing to member
+		float tempAttenuation[2][6][2][7] = {};
+		
+		// Parse JSON manually - look for patterns like:
+		// "pwave": { "ha": { "rock": [...], "soil": [...] }, ... }, "swave": { ... }
+		for (int ps = 0; ps < 2; ps++) {
+			for (int sc = 0; sc < 2; sc++) {
+				for (int wc = 0; wc < 6; wc++) {
+					// Find the array in the JSON
+					size_t pos = fileContent.find("\"" + waveTypes[ps] + "\"");
+					if (pos == std::string::npos) continue;
+					
+					pos = fileContent.find("\"" + waveClasses[wc] + "\"", pos);
+					if (pos == std::string::npos) continue;
+					
+					pos = fileContent.find("\"" + soilTypes[sc] + "\"", pos);
+					if (pos == std::string::npos) continue;
+					
+					// Find the array brackets
+					pos = fileContent.find("[", pos);
+					if (pos == std::string::npos) continue;
+					
+					size_t endPos = fileContent.find("]", pos);
+					if (endPos == std::string::npos) continue;
+					
+					std::string arrayStr = fileContent.substr(pos + 1, endPos - pos - 1);
+					
+					// Parse coefficients from array
+					int coeff_idx = 0;
+					std::string token;
+					size_t start = 0;
+					for (size_t i = 0; i <= arrayStr.length() && coeff_idx < 7; i++) {
+						if (i == arrayStr.length() || arrayStr[i] == ',') {
+							if (i > start) {
+								token = arrayStr.substr(start, i - start);
+								// Trim whitespace
+								token.erase(0, token.find_first_not_of(" \t\r\n"));
+								token.erase(token.find_last_not_of(" \t\r\n") + 1);
+								
+								try {
+									tempAttenuation[ps][wc][sc][coeff_idx] = std::stof(token);
+									coeff_idx++;
+								} catch (...) {
+									std::cerr << "Failed to parse coefficient value: " << token << std::endl;
+									return false;
+								}
+							}
+							start = i + 1;
+						}
+					}
+					
+					if (coeff_idx != 7) {
+						std::cerr << "Invalid number of coefficients for " 
+								  << waveTypes[ps] << "/" << waveClasses[wc] 
+								  << "/" << soilTypes[sc] << ": got " << coeff_idx 
+								  << " expected 7" << std::endl;
+						return false;
+					}
+				}
+			}
+		}
+		
+		// If we got here, copy validated coefficients to member
+		memcpy(attenuation, tempAttenuation, sizeof(attenuation));
+		std::cout << "Successfully loaded custom attenuation coefficients from " 
+				  << filename << std::endl;
+		return true;
+		
+	} catch (const std::exception& e) {
+		std::cerr << "Error loading coefficients from " << filename << ": " 
+				  << e.what() << std::endl;
+		return false;
+	}
+}
 
 const float VsEquations::geta(int PSclass, int WaveType, int SoilClass) {
 	return attenuation[PSclass][WaveType][SoilClass][0];

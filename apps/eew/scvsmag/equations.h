@@ -17,14 +17,28 @@
 #ifndef VSEQUATIONS_H_
 #define VSEQUATIONS_H_
 
+#include <string>
+
 class VsEquations {
 private:
 	float mag, eqlat, eqlon, norm;
 	// HA, HV, HD, ZA, ZV, ZD
-	static const float attenuation[2][6][2][7];
+	static const float defaultAttenuation[2][6][2][7];
+	
+	// Working copy of attenuation coefficients (can be replaced with custom values)
+	float attenuation[2][6][2][7];
+	
+	// JSON loading helper
+	bool loadFromJSON(const std::string& filename);
+	
 public:
 	VsEquations();
 	virtual ~VsEquations();
+	
+	// Load coefficients from JSON file, replacing defaults
+	// Returns true if successful, false otherwise
+	bool loadCoefficients(const std::string& filename);
+	
 	const float geta(int PSclass, int WaveType, int SoilClass);
 	const float getb(int PSclass, int WaveType, int SoilClass);
 	const float getc1(int PSclass, int WaveType, int SoilClass);

@@ -260,6 +260,40 @@ bool VsMagnitude::initConfiguration() {
 		SEISCOMP_INFO("Logging envelopes is turned off.");
 	}
 
+	// Load custom attenuation coefficients if specified
+	try {
+		std::string coeffFile = configGetString("vsmag.attenuationCoefficientsFile");
+		if (!coeffFile.empty()) {
+			SEISCOMP_INFO("Loading custom attenuation coefficients from: %s", coeffFile.c_str());
+			if (vs.loadCoefficients(coeffFile)) {
+				SEISCOMP_INFO("Successfully loaded custom attenuation coefficients");
+			} else {
+				SEISCOMP_WARNING("Failed to load coefficients from %s, using hardcoded defaults", 
+								coeffFile.c_str());
+			}
+		}
+	} catch ( ... ) {
+		SEISCOMP_DEBUG("vsmag.attenuationCoefficientsFile not configured, using hardcoded coefficients");
+	}
+
+	// Log all coefficients for verification and debugging
+	SEISCOMP_INFO("Current attenuation coefficients:");
+	const char* psTypes[] = {"P", "S"};
+	const char* waveClasses[] = {"HA", "HV", "HD", "ZA", "ZV", "ZD"};
+	const char* soilTypes[] = {"rock", "soil"};
+	
+	for (int ps = 0; ps < 2; ps++) {
+		for (int wc = 0; wc < 6; wc++) {
+			for (int sc = 0; sc < 2; sc++) {
+				SEISCOMP_DEBUG("  %s/%s/%s: a=%.4f b=%.4e c1=%.4f c2=%.4f d=%.4f e=%.4f sigma=%.4f",
+					psTypes[ps], waveClasses[wc], soilTypes[sc],
+					vs.geta(ps, wc, sc), vs.getb(ps, wc, sc), vs.getc1(ps, wc, sc),
+					vs.getc2(ps, wc, sc), vs.getd(ps, wc, sc), vs.gete(ps, wc, sc),
+					vs.getsigma(ps, wc, sc));
+			}
+		}
+	}
+
 	return true;
 }
 
