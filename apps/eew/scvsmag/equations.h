@@ -25,13 +25,13 @@ private:
 public:
 	VsEquations();
 	virtual ~VsEquations();
-	const float geta(int PSclass, int SoilClass, int WaveType);
-	const float getb(int PSclass, int SoilClass, int WaveType);
-	const float getc1(int PSclass, int SoilClass, int WaveType);
-	const float getc2(int PSclass, int SoilClass, int WaveType);
-	const float getd(int PSclass, int SoilClass, int WaveType);
-	const float gete(int PSclass, int SoilClass, int WaveType);
-	const float getsigma(int PSclass, int SoilClass, int WaveType);
+	const float geta(int PSclass, int WaveType, int SoilClass);
+	const float getb(int PSclass, int WaveType, int SoilClass);
+	const float getc1(int PSclass, int WaveType, int SoilClass);
+	const float getc2(int PSclass, int WaveType, int SoilClass);
+	const float getd(int PSclass, int WaveType, int SoilClass);
+	const float gete(int PSclass, int WaveType, int SoilClass);
+	const float getsigma(int PSclass, int WaveType, int SoilClass);
 	float ground_motion_ratio(float ZA, float ZD);
 	int psclass(float ZA, float ZV, float HA, float HV);
 	float mest(float ZAD, const int PSclass);

@@ -55,32 +55,32 @@ const float VsEquations::attenuation[2][6][2][7] =
   {{ 1.04, -1.12e-5, 1.38, 1.18, -1.37, -4.74   , 0.25 }, //S,ZD,rock
    { 1.03, -4.92e-6, 1.55, 1.08, -1.36, -4.57   , 0.28 }}}}; //S,ZD,soil
 
-const float VsEquations::geta(int PSclass, int SoilClass, int WaveType) {
-	return VsEquations::attenuation[PSclass][SoilClass][WaveType][0];
+const float VsEquations::geta(int PSclass, int WaveType, int SoilClass) {
+	return attenuation[PSclass][WaveType][SoilClass][0];
 }
 
-const float VsEquations::getb(int PSclass, int SoilClass, int WaveType) {
-	return VsEquations::attenuation[PSclass][SoilClass][WaveType][1];
+const float VsEquations::getb(int PSclass, int WaveType, int SoilClass) {
+	return attenuation[PSclass][WaveType][SoilClass][1];
 }
 
-const float VsEquations::getc1(int PSclass, int SoilClass, int WaveType) {
-	return VsEquations::attenuation[PSclass][SoilClass][WaveType][2];
+const float VsEquations::getc1(int PSclass, int WaveType, int SoilClass) {
+	return attenuation[PSclass][WaveType][SoilClass][2];
 }
 
-const float VsEquations::getc2(int PSclass, int SoilClass, int WaveType) {
-	return VsEquations::attenuation[PSclass][SoilClass][WaveType][3];
+const float VsEquations::getc2(int PSclass, int WaveType, int SoilClass) {
+	return attenuation[PSclass][WaveType][SoilClass][3];
 }
 
-const float VsEquations::getd(int PSclass, int SoilClass, int WaveType) {
-	return VsEquations::attenuation[PSclass][SoilClass][WaveType][4];
+const float VsEquations::getd(int PSclass, int WaveType, int SoilClass) {
+	return attenuation[PSclass][WaveType][SoilClass][4];
 }
 
-const float VsEquations::gete(int PSclass, int SoilClass, int WaveType) {
-	return VsEquations::attenuation[PSclass][SoilClass][WaveType][5];
+const float VsEquations::gete(int PSclass, int WaveType, int SoilClass) {
+	return attenuation[PSclass][WaveType][SoilClass][5];
 }
 
-const float VsEquations::getsigma(int PSclass, int SoilClass, int WaveType) {
-	return VsEquations::attenuation[PSclass][SoilClass][WaveType][6];
+const float VsEquations::getsigma(int PSclass, int WaveType, int SoilClass) {
+	return attenuation[PSclass][WaveType][SoilClass][6];
 }
 
 float VsEquations::ground_motion_ratio(float ZA, float ZD) {
