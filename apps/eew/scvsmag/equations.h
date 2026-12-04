@@ -28,14 +28,14 @@ private:
 	// Working copy of attenuation coefficients (can be replaced with custom values)
 	float attenuation[2][6][2][7];
 	
-	// JSON loading helper
-	bool loadFromJSON(const std::string& filename);
+	// Text file loading helper
+	bool loadFromTxt(const std::string& filename);
 	
 public:
 	VsEquations();
 	virtual ~VsEquations();
 	
-	// Load coefficients from JSON file, replacing defaults
+	// Load coefficients from text file, replacing defaults
 	// Returns true if successful, false otherwise
 	bool loadCoefficients(const std::string& filename);
 	

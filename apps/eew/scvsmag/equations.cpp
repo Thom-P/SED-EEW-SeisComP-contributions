@@ -64,102 +64,50 @@ bool VsEquations::loadCoefficients(const std::string& filename) {
 		return false;
 	}
 	
-	return loadFromJSON(filename);
+	return loadFromTxt(filename);
 }
 
-bool VsEquations::loadFromJSON(const std::string& filename) {
-	std::ifstream file(filename);
-	if (!file.is_open()) {
+bool VsEquations::loadFromTxt(const std::string& filename) {
+	FILE* file = fopen(filename.c_str(), "r");
+	if (!file) {
 		std::cerr << "Failed to open coefficient file: " << filename << std::endl;
 		return false;
 	}
 	
-	try {
-		std::string line;
-		std::string fileContent;
-		while (std::getline(file, line)) {
-			fileContent += line + "\n";
-		}
-		file.close();
-		
-		// Map wave class names to indices
-		std::string waveClasses[] = {"ha", "hv", "hd", "za", "zv", "zd"};
-		std::string waveTypes[] = {"pwave", "swave"};
-		std::string soilTypes[] = {"rock", "soil"};
-		
-		// Temporary array for validation before writing to member
-		float tempAttenuation[2][6][2][7] = {};
-		
-		// Parse JSON manually - look for patterns like:
-		// "pwave": { "ha": { "rock": [...], "soil": [...] }, ... }, "swave": { ... }
-		for (int ps = 0; ps < 2; ps++) {
-			for (int wc = 0; wc < 6; wc++) {
-				for (int sc = 0; sc < 2; sc++) {
-					// Find the array in the JSON
-					size_t pos = fileContent.find("\"" + waveTypes[ps] + "\"");
-					if (pos == std::string::npos) continue;
-					
-					pos = fileContent.find("\"" + waveClasses[wc] + "\"", pos);
-					if (pos == std::string::npos) continue;
-					
-					pos = fileContent.find("\"" + soilTypes[sc] + "\"", pos);
-					if (pos == std::string::npos) continue;
-					
-					// Find the array brackets
-					pos = fileContent.find("[", pos);
-					if (pos == std::string::npos) continue;
-					
-					size_t endPos = fileContent.find("]", pos);
-					if (endPos == std::string::npos) continue;
-					
-					std::string arrayStr = fileContent.substr(pos + 1, endPos - pos - 1);
-					
-					// Parse coefficients from array
-					int coeff_idx = 0;
-					std::string token;
-					size_t start = 0;
-					for (size_t i = 0; i <= arrayStr.length() && coeff_idx < 7; i++) {
-						if (i == arrayStr.length() || arrayStr[i] == ',') {
-							if (i > start) {
-								token = arrayStr.substr(start, i - start);
-								// Trim whitespace
-								token.erase(0, token.find_first_not_of(" \t\r\n"));
-								token.erase(token.find_last_not_of(" \t\r\n") + 1);
-								
-								try {
-									tempAttenuation[ps][wc][sc][coeff_idx] = std::stof(token);
-									coeff_idx++;
-								} catch (...) {
-									std::cerr << "Failed to parse coefficient value: " << token << std::endl;
-									return false;
-								}
-							}
-							start = i + 1;
-						}
-					}
-					
-					if (coeff_idx != 7) {
-						std::cerr << "Invalid number of coefficients for " 
-								  << waveTypes[ps] << "/" << waveClasses[wc] 
-								  << "/" << soilTypes[sc] << ": got " << coeff_idx 
-								  << " expected 7" << std::endl;
-						return false;
-					}
-				}
-			}
+	// Load 24 sets of 7 coefficients each = 168 total floats
+	// into array[2][6][2][7]
+	// Lines starting with # are skipped (comments)
+	float* ptr = (float*)attenuation;
+	int count = 0;
+	int ch;
+	
+	while (count < 168 && (ch = fgetc(file)) != EOF) {
+		// Skip comment lines
+		if (ch == '#') {
+			while ((ch = fgetc(file)) != EOF && ch != '\n');
+			continue;
 		}
 		
-		// If we got here, copy validated coefficients to member
-		memcpy(attenuation, tempAttenuation, sizeof(attenuation));
-		std::cout << "Successfully loaded custom attenuation coefficients from " 
-				  << filename << std::endl;
-		return true;
-		
-	} catch (const std::exception& e) {
-		std::cerr << "Error loading coefficients from " << filename << ": " 
-				  << e.what() << std::endl;
+		// Put character back and read float
+		ungetc(ch, file);
+		if (fscanf(file, "%f", ptr + count) == 1) {
+			count++;
+		} else {
+			// Skip to end of line on parse error
+			while ((ch = fgetc(file)) != EOF && ch != '\n');
+		}
+	}
+	
+	fclose(file);
+	
+	if (count != 168) {
+		std::cerr << "Invalid coefficient file: expected 168 values, got " << count << std::endl;
 		return false;
 	}
+	
+	std::cout << "Successfully loaded custom attenuation coefficients from " 
+			  << filename << std::endl;
+	return true;
 }
 
 const float VsEquations::geta(int PSclass, int WaveType, int SoilClass) {
