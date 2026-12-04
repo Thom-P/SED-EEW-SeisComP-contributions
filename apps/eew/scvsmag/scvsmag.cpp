@@ -112,7 +112,7 @@ void VsMagnitude::createCommandLineDescription() {
  \brief Read the configuration file.
  */
 bool VsMagnitude::initConfiguration() {
-	SEISCOMP_DEBUG("initConfiguration() started");
+	SEISCOMP_ERROR("initConfiguration() started");
 	// first call the application's configuration routine
 	if ( !Client::Application::initConfiguration() )
 		return false;
@@ -120,10 +120,10 @@ bool VsMagnitude::initConfiguration() {
 	// turn site effect correction on or off
 	try {
 		_siteEffect = configGetBool("vsmag.siteEffect");
-		SEISCOMP_INFO(
+		SEISCOMP_ERROR(
 				"siteEffects turned on in config file (_siteEffect = true)");
 	} catch ( ... ) {
-		SEISCOMP_INFO(
+		SEISCOMP_ERROR(
 				"vsmag.siteEffect not given, using default of %s", Core::toString(_siteEffect).c_str());
 	}
 
@@ -133,7 +133,7 @@ bool VsMagnitude::initConfiguration() {
 			_vs30filename = configGetString("vsmag.vs30filename");
 		} catch ( ... ) {
 			_siteEffect = false;
-			SEISCOMP_INFO(
+			SEISCOMP_ERROR(
 					"vsmag.vs30filename not given; turning of site effect correction.");
 		}
 	}
@@ -141,10 +141,10 @@ bool VsMagnitude::initConfiguration() {
 	// number seconds after origin time the calculation of VS magnitudes is stopped
 	try {
 		_eventExpirationTime = configGetInt("vsmag.eventExpirationTime");
-		SEISCOMP_INFO(
+		SEISCOMP_ERROR(
 				"eventExpirationTime configured to %d", _eventExpirationTime);
 	} catch ( ... ) {
-		SEISCOMP_INFO(
+		SEISCOMP_ERROR(
 				"vsmag.eventExpirationTime not given, using default of %d", _eventExpirationTime);
 	}
 
@@ -152,35 +152,35 @@ bool VsMagnitude::initConfiguration() {
 	// origin time or the time of the first VS estimate
 	try {
 		_expirationTimeReference = configGetString("vsmag.ExpirationTimeReference");
-		SEISCOMP_INFO(
+		SEISCOMP_ERROR(
 				"eventExpirationTime configured to %s", _expirationTimeReference.c_str());
 	} catch ( ... ) {
-		SEISCOMP_INFO(
+		SEISCOMP_ERROR(
 				"vsmag.eventExpirationTime not given, using default of %s", _expirationTimeReference.c_str());
 	}
 
 	// number seconds a stream is not used for following a clipped record
 	try {
 		_clipTimeout = configGetInt("vsmag.clipTimeout");
-		SEISCOMP_INFO("clipTimeout configured to %d", _clipTimeout);
+		SEISCOMP_ERROR("clipTimeout configured to %d", _clipTimeout);
 	} catch ( ... ) {
-		SEISCOMP_INFO(
+		SEISCOMP_ERROR(
 				"vsmag.clipTimeout not given, using default of %d", _clipTimeout);
 	}
 
 	// Timewindow around pick
 	try {
 		_twstarttime = configGetInt("vsmag.twstarttime");
-		SEISCOMP_INFO("twstarttime configured to %d", _twstarttime);
+		SEISCOMP_ERROR("twstarttime configured to %d", _twstarttime);
 	} catch ( ... ) {
-		SEISCOMP_INFO(
+		SEISCOMP_ERROR(
 				"vsmag.twstarttime not given, using default of %d", _twstarttime);
 	}
 	try {
 		_twendtime = configGetInt("vsmag.twendtime");
-		SEISCOMP_INFO("twendtime configured to %d", _twendtime);
+		SEISCOMP_ERROR("twendtime configured to %d", _twendtime);
 	} catch ( ... ) {
-		SEISCOMP_INFO(
+		SEISCOMP_ERROR(
 				"vsmag.twendtime not given, using default of %d", _twendtime);
 	}
 
@@ -190,10 +190,10 @@ bool VsMagnitude::initConfiguration() {
 	try {
 		if ( configGetString("vsmag.mode") == "playback" ) {
 			_realtime = false;
-			SEISCOMP_INFO("mode set to playback (_realtime = false)");
+			SEISCOMP_ERROR("mode set to playback (_realtime = false)");
 		}
 	} catch ( ... ) {
-		SEISCOMP_INFO(
+		SEISCOMP_ERROR(
 				"vsmag.mode not given, using default of %s", Core::toString(_realtime).c_str());
 	}
 
@@ -206,7 +206,7 @@ bool VsMagnitude::initConfiguration() {
 			return false;
 		}
 	} catch ( ... ) {
-		SEISCOMP_INFO(
+		SEISCOMP_ERROR(
 				"vsmag.headslots not configured, using default: %d", _headSlots);
 	}
 
@@ -218,7 +218,7 @@ bool VsMagnitude::initConfiguration() {
 			return false;
 		}
 	} catch ( ... ) {
-		SEISCOMP_INFO(
+		SEISCOMP_ERROR(
 				"vsmag.backslots not configured, using default: %d", _backSlots);
 	}
 
@@ -227,10 +227,10 @@ bool VsMagnitude::initConfiguration() {
 	if ( _siteEffect ) {
 		try {
 			_vs30default = configGetDouble("vsmag.vs30default");
-			SEISCOMP_INFO(
+			SEISCOMP_ERROR(
 					"vsmag.vs30default configured value: %f", _vs30default);
 		} catch ( ... ) {
-			SEISCOMP_INFO(
+			SEISCOMP_ERROR(
 					"vsmag.vs30default not configured, using default: %f", _vs30default);
 		}
 	}
@@ -240,7 +240,7 @@ bool VsMagnitude::initConfiguration() {
 	try {
 		_maxepicdist = configGetDouble("vsmag.maxepicdist");
 	} catch ( ... ) {
-		SEISCOMP_INFO(
+		SEISCOMP_ERROR(
 				"vsmag.maxepicdist not configured, using default: %f", _maxepicdist);
 	}
 
@@ -248,36 +248,36 @@ bool VsMagnitude::initConfiguration() {
 	try {
 		_maxazgap = configGetDouble("vsmag.maxazgap");
 	} catch ( ... ) {
-		SEISCOMP_INFO(
+		SEISCOMP_ERROR(
 				"vsmag.maxepicdist not configured, using default: %f", _maxepicdist);
 	}
 
 	// turn on envelope logging
 	try {
 		_logenvelopes = configGetBool("vsmag.logenvelopes");
-		SEISCOMP_INFO("Envelope logging turned on. (_logenvelopes = true)");
+		SEISCOMP_ERROR("Envelope logging turned on. (_logenvelopes = true)");
 	} catch ( ... ) {
-		SEISCOMP_INFO("Logging envelopes is turned off.");
+		SEISCOMP_ERROR("Logging envelopes is turned off.");
 	}
 
 	// Load custom attenuation coefficients if specified
 	try {
 		std::string coeffFile = configGetString("vsmag.attenuationCoefficientsFile");
 		if (!coeffFile.empty()) {
-			SEISCOMP_INFO("Loading custom attenuation coefficients from: %s", coeffFile.c_str());
+			SEISCOMP_ERROR("Loading custom attenuation coefficients from: %s", coeffFile.c_str());
 			if (vs.loadCoefficients(coeffFile)) {
-				SEISCOMP_INFO("Successfully loaded custom attenuation coefficients");
+				SEISCOMP_ERROR("Successfully loaded custom attenuation coefficients");
 			} else {
 				SEISCOMP_WARNING("Failed to load coefficients from %s, using hardcoded defaults", 
 								coeffFile.c_str());
 			}
 		}
 	} catch ( ... ) {
-		SEISCOMP_DEBUG("vsmag.attenuationCoefficientsFile not configured, using hardcoded coefficients");
+		SEISCOMP_ERROR("vsmag.attenuationCoefficientsFile not configured, using hardcoded coefficients");
 	}
 
 	// Log all coefficients for verification and debugging
-	SEISCOMP_INFO("Current attenuation coefficients:");
+	SEISCOMP_ERROR("Current attenuation coefficients:");
 	const char* psTypes[] = {"P", "S"};
 	const char* waveClasses[] = {"HA", "HV", "HD", "ZA", "ZV", "ZD"};
 	const char* soilTypes[] = {"rock", "soil"};
@@ -285,7 +285,7 @@ bool VsMagnitude::initConfiguration() {
 	for (int ps = 0; ps < 2; ps++) {
 		for (int wc = 0; wc < 6; wc++) {
 			for (int sc = 0; sc < 2; sc++) {
-				SEISCOMP_DEBUG("  %s/%s/%s: a=%.4f b=%.4e c1=%.4f c2=%.4f d=%.4f e=%.4f sigma=%.4f",
+				SEISCOMP_ERROR("  %s/%s/%s: a=%.4f b=%.4e c1=%.4f c2=%.4f d=%.4f e=%.4f sigma=%.4f",
 					psTypes[ps], waveClasses[wc], soilTypes[sc],
 					vs.geta(ps, wc, sc), vs.getb(ps, wc, sc), vs.getc1(ps, wc, sc),
 					vs.getc2(ps, wc, sc), vs.getd(ps, wc, sc), vs.gete(ps, wc, sc),
