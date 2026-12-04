@@ -93,8 +93,8 @@ bool VsEquations::loadFromJSON(const std::string& filename) {
 		// Parse JSON manually - look for patterns like:
 		// "pwave": { "ha": { "rock": [...], "soil": [...] }, ... }, "swave": { ... }
 		for (int ps = 0; ps < 2; ps++) {
-			for (int sc = 0; sc < 2; sc++) {
-				for (int wc = 0; wc < 6; wc++) {
+			for (int wc = 0; wc < 6; wc++) {
+				for (int sc = 0; sc < 2; sc++) {
 					// Find the array in the JSON
 					size_t pos = fileContent.find("\"" + waveTypes[ps] + "\"");
 					if (pos == std::string::npos) continue;
