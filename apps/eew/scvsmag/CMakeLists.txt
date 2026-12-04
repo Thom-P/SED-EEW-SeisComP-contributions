@@ -12,6 +12,11 @@ SET(
 		main.cpp
 )
 
+SET(
+	PROG_DATA
+		attenuation_coefficients_template.txt
+)
+
 ADD_DEFINITIONS(-DVSSC)
 SC_ADD_EXECUTABLE(PROG ${PROG_TARGET})
 SC_LINK_LIBRARIES_INTERNAL(${PROG_TARGET} client datamodel_vs)
@@ -20,6 +25,8 @@ IF(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../../../../trunk/apps/templates/initd.py
 ELSE()
 	SC_INSTALL_INIT(${PROG_TARGET}     ../../../../../base/common/apps/templates/initd.py)
 ENDIF()
+
+SC_INSTALL_DATA(PROG ${PROG_TARGET})
 
 FILE(GLOB descs "${CMAKE_CURRENT_SOURCE_DIR}/descriptions/*.xml")
 INSTALL(FILES ${descs} DESTINATION ${SC3_PACKAGE_APP_DESC_DIR})
