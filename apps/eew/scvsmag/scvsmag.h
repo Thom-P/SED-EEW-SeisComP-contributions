@@ -165,6 +165,7 @@ private:
 
 	// Configuration
 	std::string _vs30filename;
+	std::string _coeffFilename;
 	std::string _proclogfile;
 	std::string appname;
 	int _backSlots;

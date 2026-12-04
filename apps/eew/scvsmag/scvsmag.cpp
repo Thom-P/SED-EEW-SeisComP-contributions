@@ -86,6 +86,9 @@ VsMagnitude::VsMagnitude(int argc, char **argv) :
 
 	// maximum epicentral distance; -1 means no restriction
 	_maxepicdist = -1.0f;
+
+	// coefficient file (empty by default)
+	_coeffFilename = "";
 }
 
 VsMagnitude::~VsMagnitude() {
@@ -260,39 +263,10 @@ bool VsMagnitude::initConfiguration() {
 		SEISCOMP_ERROR("Logging envelopes is turned off.");
 	}
 
-	// Load custom attenuation coefficients if specified
+	// Get custom attenuation coefficients file if specified
 	try {
-		std::string coeffFile = configGetString("vsmag.attenuationCoefficientsFile");
-		if (!coeffFile.empty()) {
-			SEISCOMP_ERROR("Loading custom attenuation coefficients from: %s", coeffFile.c_str());
-			if (vs.loadCoefficients(coeffFile)) {
-				SEISCOMP_ERROR("Successfully loaded custom attenuation coefficients");
-			} else {
-				SEISCOMP_ERROR("Failed to load coefficients from %s, using hardcoded defaults", 
-								coeffFile.c_str());
-			}
-		}
-	} catch ( ... ) {
-		SEISCOMP_ERROR("vsmag.attenuationCoefficientsFile not configured, using hardcoded coefficients");
-	}
-
-	// Log all coefficients for verification and debugging
-	SEISCOMP_ERROR("Current attenuation coefficients:");
-	const char* psTypes[] = {"P", "S"};
-	const char* waveClasses[] = {"HA", "HV", "HD", "ZA", "ZV", "ZD"};
-	const char* soilTypes[] = {"rock", "soil"};
-	
-	for (int ps = 0; ps < 2; ps++) {
-		for (int wc = 0; wc < 6; wc++) {
-			for (int sc = 0; sc < 2; sc++) {
-				SEISCOMP_ERROR("  %s/%s/%s: a=%.4f b=%.4e c1=%.4f c2=%.4f d=%.4f e=%.4f sigma=%.4f",
-					psTypes[ps], waveClasses[wc], soilTypes[sc],
-					vs.geta(ps, wc, sc), vs.getb(ps, wc, sc), vs.getc1(ps, wc, sc),
-					vs.getc2(ps, wc, sc), vs.getd(ps, wc, sc), vs.gete(ps, wc, sc),
-					vs.getsigma(ps, wc, sc));
-			}
-		}
-	}
+		_coeffFilename = configGetString("vsmag.attenuationCoefficientsFile");
+	} catch ( ... ) {}
 
 	return true;
 }
@@ -346,6 +320,35 @@ bool VsMagnitude::init() {
 		if ( _vs30filename != "" ) {
 			SEISCOMP_INFO(
 					"The Vs30 file %s will be ignored,\n please set vsmag.siteEffect  = true in the config file and make sure the Vs30 file is correct", _vs30filename.c_str());
+		}
+	}
+
+	// Load custom attenuation coefficients if specified
+	if (!_coeffFilename.empty()) {
+		SEISCOMP_INFO("Loading custom attenuation coefficients from: %s", _coeffFilename.c_str());
+		if (vs.loadCoefficients(_coeffFilename)) {
+			SEISCOMP_INFO("Successfully loaded custom attenuation coefficients");
+		} else {
+			SEISCOMP_WARNING("Failed to load coefficients from %s, using hardcoded defaults", 
+							_coeffFilename.c_str());
+		}
+	}
+
+	// Log all coefficients for verification and debugging
+	SEISCOMP_INFO("Current attenuation coefficients:");
+	const char* psTypes[] = {"P", "S"};
+	const char* waveClasses[] = {"HA", "HV", "HD", "ZA", "ZV", "ZD"};
+	const char* soilTypes[] = {"rock", "soil"};
+	
+	for (int ps = 0; ps < 2; ps++) {
+		for (int wc = 0; wc < 6; wc++) {
+			for (int sc = 0; sc < 2; sc++) {
+				SEISCOMP_INFO("  %s/%s/%s: a=%.4f b=%.4e c1=%.4f c2=%.4f d=%.4f e=%.4f sigma=%.4f",
+					psTypes[ps], waveClasses[wc], soilTypes[sc],
+					vs.geta(ps, wc, sc), vs.getb(ps, wc, sc), vs.getc1(ps, wc, sc),
+					vs.getc2(ps, wc, sc), vs.getd(ps, wc, sc), vs.gete(ps, wc, sc),
+					vs.getsigma(ps, wc, sc));
+			}
 		}
 	}
 
