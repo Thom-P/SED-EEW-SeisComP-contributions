@@ -30,8 +30,15 @@ VsEquations::VsEquations() {
 	u1_disp = -0.93f;
 	a_P = -1.627f;
 	b_P = 8.94f;
-	a_S = -1.45f;
+	a_S = -1.459f; // nb: matching PhD thesis p. 153 (previously -1.45) 
 	b_S = 8.05f;
+	sigma_P = 0.45f;
+	sigma_S = 0.41f;
+	u1_ZA = 0.44f; // nb: matching PhD thesis p. 356 (previously 0.43)
+	u1_ZV = 0.55f;
+	u1_HA = -0.46f;
+	u1_HV = -0.55f;
+	Z_av_bound = -0.01f;
 	// Initialize working copy with default values
 	memcpy(attenuation, defaultAttenuation, sizeof(attenuation));
 }
@@ -84,7 +91,7 @@ bool VsEquations::loadFromTxt(const std::string& filename) {
 	// Load 168 attenuation coefficients followed by u1_acc, u1_disp, a_P, b_P, a_S, b_S
 	// Lines starting with # are skipped (comments)
 	const int attenuationCount = 168;
-	const int totalCount = attenuationCount + 6;
+	const int totalCount = attenuationCount + 13;
 	float* ptr = (float*)attenuation;
 	int count = 0;
 	int ch;
@@ -112,6 +119,13 @@ bool VsEquations::loadFromTxt(const std::string& filename) {
 					case 3: b_P = value; break;
 					case 4: a_S = value; break;
 					case 5: b_S = value; break;
+					case 6: sigma_P = value; break;
+					case 7: sigma_S = value; break;
+					case 8: u1_ZA = value; break;
+					case 9: u1_ZV = value; break;
+					case 10: u1_HA = value; break;
+					case 11: u1_HV = value; break;
+					case 12: Z_av_bound = value; break;
 					default:
 						std::cerr << "Unexpected coefficient at position " << count + 1 << std::endl;
 						fclose(file);
@@ -132,6 +146,15 @@ bool VsEquations::loadFromTxt(const std::string& filename) {
 	if (count != totalCount) {
 		std::cerr << "Invalid coefficient file: expected " << totalCount
 		          << " values, got " << count << std::endl;
+		return false;
+	}
+
+	if (a_P == 0 || a_S == 0) {
+		std::cerr << "Invalid coefficient file: a_P and a_S must be nonzero" << std::endl;
+		return false;
+	}
+	if (!(sigma_P > 0) || !(sigma_S > 0)) {
+		std::cerr << "Invalid coefficient file: sigma_P and sigma_S must be positive" << std::endl;
 		return false;
 	}
 	
@@ -174,9 +197,9 @@ float VsEquations::ground_motion_ratio(float ZA, float ZD) {
 
 int VsEquations::psclass(float ZA, float ZV, float HA, float HV) {
 	// return 0 for P-wave and 1 for S-wave
-	float ps = 0.43 * log10(ZA) + 0.55 * log10(ZV) - 0.46 * log10(HA)
-			- 0.55 * log10(HV);
-	return ps > -0.01 ? 0 : 1;
+	float ps = u1_ZA * log10(ZA) + u1_ZV * log10(ZV) + u1_HA * log10(HA)
+			+ u1_HV * log10(HV);
+	return ps > Z_av_bound ? 0 : 1;
 }
 
 float VsEquations::mest(float ZAD, const int PSclass) {
@@ -190,11 +213,12 @@ float VsEquations::mesterr(const int PSclass) {
 */
 
 float VsEquations::zavg(const int PSclass) {
-	return PSclass == 1 ? -0.685 * mag + 5.52 : -0.615 * mag + 5.496;
+	return PSclass == 1 ? 1./a_S * mag - b_S/a_S : 1./a_P * mag - b_P/a_P;
 }
 
 float VsEquations::zavgerr(const int PSclass) {
-	return PSclass == 1 ? 0.25 : 0.276;
+	//return PSclass == 1 ? 0.25 : 0.276; // 0.25 was probably miscalculated as sigma_S / a_P
+	return PSclass == 1 ? sigma_S / std::fabs(a_S) : sigma_P / std::fabs(a_P);
 }
 
 float VsEquations::saturation(const float c1, const float c2) {

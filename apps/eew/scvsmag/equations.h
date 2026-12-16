@@ -27,7 +27,7 @@ private:
 	
 	// Working copy of attenuation coefficients (can be replaced with custom values)
 	float attenuation[2][6][2][7];
-	float u1_acc, u1_disp, a_P, b_P, a_S, b_S;
+	float u1_acc, u1_disp, a_P, b_P, a_S, b_S, sigma_P, sigma_S, u1_ZA, u1_ZV, u1_HA, u1_HV, Z_av_bound;
 	
 	// Text file loading helper
 	bool loadFromTxt(const std::string& filename);
@@ -50,7 +50,7 @@ public:
 	float ground_motion_ratio(float ZA, float ZD);
 	int psclass(float ZA, float ZV, float HA, float HV);
 	float mest(float ZAD, const int PSclass);
-	float mesterr(const int PSclass);
+	//float mesterr(const int PSclass);
 	float zavg(const int PSclass);
 	float zavgerr(const int PSclass);
 	float saturation(const float c1, const float c2);

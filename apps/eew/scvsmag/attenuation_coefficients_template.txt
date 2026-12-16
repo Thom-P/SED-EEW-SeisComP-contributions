@@ -25,9 +25,15 @@
 1.04 -1.12e-5 1.38 1.18 -1.37 -4.74 0.25   # S,ZD,rock
 1.03 -4.92e-6 1.55 1.08 -1.36 -4.57 0.28   # S,ZD,soil
 
-# Ground-motion ratio coefficients (u1_acc, u1_disp) as in Z_ad = u1_acc * log(acc) + u1_disp * log(disp)
+# Ground-motion ratio coefficients (u1_acc, u1_disp) as in Z_ad = [log(acc) log(disp)] . u1_ad^T
 0.36 -0.93
 # Magnitude estimation coefficients for P waves (a_P, b_P) as in Mest = a_P * Z_ad + b_P
 -1.627 8.94
 # Magnitude estimation coefficients for S waves (a_S, b_S) as in Mest = a_S * Z_ad + b_S
--1.45 8.05
+-1.459 8.05
+# Magnitude estimation standard error for P and S waves (sigma_P, sigma_S)
+0.45 0.41
+# P/S classification coefficients (u1_ZA, u1_ZV, u1_HA, u1_HV) as in Z_av = [log(ZA) log(ZV) log(HA) log(HV)] . u1_av^T
+0.44 0.55 -0.46 -0.55
+# P/S decision boundary Z_bound (classify as P wave if Z_av > Z_bound else as S wave)
+-0.01
