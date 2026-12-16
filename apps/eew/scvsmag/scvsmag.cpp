@@ -353,6 +353,8 @@ bool VsMagnitude::init() {
 		}
 	}
 
+	vs.logParameters();
+
 	// set the timespan of the cache
 	_cache.setTimeSpan(TimeSpan(_timeout, 0));
 

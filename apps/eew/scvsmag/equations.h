@@ -39,6 +39,7 @@ public:
 	// Load coefficients from text file, replacing defaults
 	// Returns true if successful, false otherwise
 	bool loadCoefficients(const std::string& filename);
+	void logParameters() const;
 	
 	const float geta(int PSclass, int WaveType, int SoilClass);
 	const float getb(int PSclass, int WaveType, int SoilClass);

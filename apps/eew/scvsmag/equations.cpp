@@ -14,11 +14,14 @@
  * Authors of the Software: Michael Fischer and Yannik Behr                *
  ***************************************************************************/
 
+#define SEISCOMP_COMPONENT VsMagnitude
+
 #include <cmath>
 #include <cctype>
 #include <iostream>
 #include <fstream>
 #include <cstring>
+#include <seiscomp/logging/log.h>
 #include <seiscomp/math/math.h>
 #include <seiscomp/math/geo.h>
 
@@ -44,6 +47,18 @@ VsEquations::VsEquations() {
 }
 
 VsEquations::~VsEquations() {
+}
+
+void VsEquations::logParameters() const {
+	SEISCOMP_INFO("Current equation parameters:");
+	SEISCOMP_INFO("  ground-motion ratio: u1_acc=%.9g u1_disp=%.9g",
+	              u1_acc, u1_disp);
+	SEISCOMP_INFO("  magnitude P: a_P=%.9g b_P=%.9g sigma_P=%.9g",
+	              a_P, b_P, sigma_P);
+	SEISCOMP_INFO("  magnitude S: a_S=%.9g b_S=%.9g sigma_S=%.9g",
+	              a_S, b_S, sigma_S);
+	SEISCOMP_INFO("  P/S classification: u1_ZA=%.9g u1_ZV=%.9g u1_HA=%.9g u1_HV=%.9g Z_av_bound=%.9g",
+	              u1_ZA, u1_ZV, u1_HA, u1_HV, Z_av_bound);
 }
 
 const float VsEquations::defaultAttenuation[2][6][2][7] =
