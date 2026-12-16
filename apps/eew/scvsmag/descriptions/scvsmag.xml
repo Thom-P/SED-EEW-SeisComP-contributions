@@ -105,10 +105,11 @@
 				</parameter>
 				<parameter name="attenuationCoefficientsFile" type="string" default="">
 					<description>
-					Path to a TXT file containing custom attenuation coefficients. If provided,
+					Path to a TXT file containing custom attenuation coefficients and additional parameters. If provided,
 					these coefficients will be used instead of the hardcoded defaults. The TXT
 					file should follow the structure defined in seiscomp/share/scvsmag/attenuation_coefficients_template.txt.
 					If not specified or empty, the hardcoded default coefficients are used.
+					If the specified file cannot be loaded, initialization fails.
 					</description>
 				</parameter>
 			</group>

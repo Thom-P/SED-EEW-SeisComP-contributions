@@ -15,6 +15,7 @@
  ***************************************************************************/
 
 #include <cmath>
+#include <cctype>
 #include <iostream>
 #include <fstream>
 #include <cstring>
@@ -25,6 +26,8 @@
 
 VsEquations::VsEquations() {
 	norm = 1.0;
+	u1_acc = 0.36f;
+	u1_disp = -0.93f;
 	// Initialize working copy with default values
 	memcpy(attenuation, defaultAttenuation, sizeof(attenuation));
 }
@@ -74,14 +77,17 @@ bool VsEquations::loadFromTxt(const std::string& filename) {
 		return false;
 	}
 	
-	// Load 24 sets of 7 coefficients each = 168 total floats
-	// into array[2][6][2][7]
+	// Load 168 attenuation coefficients followed by u1_acc and u1_disp.
 	// Lines starting with # are skipped (comments)
+	const int attenuationCount = 168;
+	const int totalCount = attenuationCount + 2;
 	float* ptr = (float*)attenuation;
 	int count = 0;
 	int ch;
 	
-	while (count < 168 && (ch = fgetc(file)) != EOF) {
+	while (count < totalCount && (ch = fgetc(file)) != EOF) {
+		if (std::isspace(static_cast<unsigned char>(ch)))
+			continue;
 		// Skip comment lines
 		if (ch == '#') {
 			while ((ch = fgetc(file)) != EOF && ch != '\n');
@@ -90,18 +96,34 @@ bool VsEquations::loadFromTxt(const std::string& filename) {
 		
 		// Put character back and read float
 		ungetc(ch, file);
-		if (fscanf(file, "%f", ptr + count) == 1) {
+		float value;
+		if (fscanf(file, "%f", &value) == 1) {
+			if (count < attenuationCount)
+				*(ptr + count) = value;
+			else {
+				switch (count - attenuationCount) {
+					case 0: u1_acc = value; break;
+					case 1: u1_disp = value; break;
+					default:
+						std::cerr << "Unexpected coefficient at position " << count + 1 << std::endl;
+						fclose(file);
+						return false;
+				}
+			}
 			count++;
 		} else {
-			// Skip to end of line on parse error
-			while ((ch = fgetc(file)) != EOF && ch != '\n');
+			std::cerr << "Invalid coefficient at position " << count + 1
+			          << " in file: " << filename << std::endl;
+			fclose(file);
+			return false;
 		}
 	}
 	
 	fclose(file);
 	
-	if (count != 168) {
-		std::cerr << "Invalid coefficient file: expected 168 values, got " << count << std::endl;
+	if (count != totalCount) {
+		std::cerr << "Invalid coefficient file: expected " << totalCount
+		          << " values, got " << count << std::endl;
 		return false;
 	}
 	
@@ -139,7 +161,7 @@ const float VsEquations::getsigma(int PSclass, int WaveType, int SoilClass) {
 }
 
 float VsEquations::ground_motion_ratio(float ZA, float ZD) {
-	return 0.36 * log10(ZA) - 0.93 * log10(ZD);
+	return u1_acc * log10(ZA) + u1_disp * log10(ZD);
 }
 
 int VsEquations::psclass(float ZA, float ZV, float HA, float HV) {

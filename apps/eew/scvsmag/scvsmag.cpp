@@ -329,8 +329,9 @@ bool VsMagnitude::init() {
 		if (vs.loadCoefficients(_coeffFilename)) {
 			SEISCOMP_INFO("Successfully loaded custom attenuation coefficients");
 		} else {
-			SEISCOMP_WARNING("Failed to load coefficients from %s, using hardcoded defaults", 
-							_coeffFilename.c_str());
+			SEISCOMP_ERROR("Failed to load coefficients from %s; initialization aborted",
+			               _coeffFilename.c_str());
+			return false;
 		}
 	}
 

@@ -27,6 +27,7 @@ private:
 	
 	// Working copy of attenuation coefficients (can be replaced with custom values)
 	float attenuation[2][6][2][7];
+	float u1_acc, u1_disp;
 	
 	// Text file loading helper
 	bool loadFromTxt(const std::string& filename);
