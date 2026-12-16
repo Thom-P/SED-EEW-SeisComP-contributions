@@ -28,6 +28,10 @@ VsEquations::VsEquations() {
 	norm = 1.0;
 	u1_acc = 0.36f;
 	u1_disp = -0.93f;
+	a_P = -1.627f;
+	b_P = 8.94f;
+	a_S = -1.45f;
+	b_S = 8.05f;
 	// Initialize working copy with default values
 	memcpy(attenuation, defaultAttenuation, sizeof(attenuation));
 }
@@ -77,10 +81,10 @@ bool VsEquations::loadFromTxt(const std::string& filename) {
 		return false;
 	}
 	
-	// Load 168 attenuation coefficients followed by u1_acc and u1_disp.
+	// Load 168 attenuation coefficients followed by u1_acc, u1_disp, a_P, b_P, a_S, b_S
 	// Lines starting with # are skipped (comments)
 	const int attenuationCount = 168;
-	const int totalCount = attenuationCount + 2;
+	const int totalCount = attenuationCount + 6;
 	float* ptr = (float*)attenuation;
 	int count = 0;
 	int ch;
@@ -104,6 +108,10 @@ bool VsEquations::loadFromTxt(const std::string& filename) {
 				switch (count - attenuationCount) {
 					case 0: u1_acc = value; break;
 					case 1: u1_disp = value; break;
+					case 2: a_P = value; break;
+					case 3: b_P = value; break;
+					case 4: a_S = value; break;
+					case 5: b_S = value; break;
 					default:
 						std::cerr << "Unexpected coefficient at position " << count + 1 << std::endl;
 						fclose(file);
@@ -172,12 +180,14 @@ int VsEquations::psclass(float ZA, float ZV, float HA, float HV) {
 }
 
 float VsEquations::mest(float ZAD, const int PSclass) {
-	return PSclass == 1 ? -1.45 * ZAD + 8.05 : -1.627 * ZAD + 8.94;
+	return PSclass == 1 ? a_S * ZAD + b_S : a_P * ZAD + b_P;
 }
 
+/* Commented out because never called in the code
 float VsEquations::mesterr(const int PSclass) {
 	return PSclass == 1 ? 0.41 : 0.45;
 }
+*/
 
 float VsEquations::zavg(const int PSclass) {
 	return PSclass == 1 ? -0.685 * mag + 5.52 : -0.615 * mag + 5.496;

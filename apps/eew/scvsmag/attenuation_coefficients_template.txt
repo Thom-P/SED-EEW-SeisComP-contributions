@@ -25,6 +25,9 @@
 1.04 -1.12e-5 1.38 1.18 -1.37 -4.74 0.25   # S,ZD,rock
 1.03 -4.92e-6 1.55 1.08 -1.36 -4.57 0.28   # S,ZD,soil
 
-# Ground-motion ratio coefficients (u1_acc, u1_disp) as in Z = u1_acc * log(acc) + u1_disp * log(disp)
+# Ground-motion ratio coefficients (u1_acc, u1_disp) as in Z_ad = u1_acc * log(acc) + u1_disp * log(disp)
 0.36 -0.93
-
+# Magnitude estimation coefficients for P waves (a_P, b_P) as in Mest = a_P * Z_ad + b_P
+-1.627 8.94
+# Magnitude estimation coefficients for S waves (a_S, b_S) as in Mest = a_S * Z_ad + b_S
+-1.45 8.05
